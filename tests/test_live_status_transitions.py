@@ -62,6 +62,18 @@ class MatchStateMachineStatusTests(unittest.TestCase):
             self.machine.resolve_verified_live_status(False, "unknown", -5)
         )
 
+    def test_provider_live_flag_one_hour_before_kickoff_stays_soon(self):
+        self.assertEqual(
+            self.machine.resolve_verified_live_status(True, "1st half", 60),
+            "soon",
+        )
+
+    def test_provider_live_flag_within_early_start_tolerance_is_live(self):
+        self.assertEqual(
+            self.machine.resolve_verified_live_status(True, "1st half", 3),
+            "live",
+        )
+
     def test_confirmed_live_status_is_not_demoted(self):
         self.assertEqual(
             self.machine.resolve_verified_live_status(True, "1st half", -5),

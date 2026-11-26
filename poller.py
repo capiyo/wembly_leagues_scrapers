@@ -57,6 +57,9 @@ POLL_INTERVAL_UPCOMING = 300
 
 # Time thresholds (in minutes before kickoff)
 SOON_THRESHOLD_MINUTES = 60
+# Provider live flags can lead scheduled kickoff. Treat a fixture as live only
+# within this small early-start tolerance; otherwise keep it in the soon state.
+LIVE_EARLY_TOLERANCE_MINUTES = 5
 LINEUP_EARLY_THRESHOLD = 60
 LINEUP_LATE_THRESHOLD = 40
 
@@ -133,6 +136,15 @@ class MatchStateMachine:
     ) -> Optional[str]:
         """Reconcile a cached LIVE state against an explicit provider result."""
         if is_actually_live:
+            if (
+                minutes_to_kickoff is not None
+                and minutes_to_kickoff > LIVE_EARLY_TOLERANCE_MINUTES
+            ):
+                return (
+                    "soon"
+                    if minutes_to_kickoff <= SOON_THRESHOLD_MINUTES
+                    else "upcoming"
+                )
             return "live"
         if provider_status == "finished":
             return "completed"
